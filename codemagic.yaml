@@ -1,0 +1,27 @@
+workflows:
+  ios-unsigned-workflow:
+    name: Build iOS Unsigned IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          flutter pub get
+      - name: Install CocoaPods dependencies
+        script: |
+          find . -name "Podfile" -execdir pod install \;
+      - name: Build iOS without code signing
+        script: |
+          flutter build ios --release --no-codesign
+      - name: Package into unsigned IPA
+        script: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -r -y app_unsigned.ipa Payload
+    artifacts:
+      - build/ios/ipa/*.ipa
